@@ -1,5 +1,7 @@
+import ProfileScreen from "@/src/features/profile/screens/Profile.screen";
+
 export default function Profile() {
     return <>
-    <h1>Profile Page</h1>
+    <ProfileScreen/>
     </>;
 }

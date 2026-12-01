@@ -6,7 +6,7 @@ import axios, { AxiosRequestConfig } from "axios";
 
 export async function setToken(
   token: string,
-  rememberMe: boolean,
+  rememberMe?: boolean,
 ): Promise<void> {
   const cookieStore = await cookies();
   if (rememberMe) {
@@ -17,6 +17,7 @@ export async function setToken(
   } else {
     cookieStore.set("token", token, {
       httpOnly: true,
+      maxAge:5*60
     });
   }
 }

@@ -23,7 +23,6 @@ export default function LoginForm() {
   const dispatch = useDispatch();
   const {
     register,
-    setError,
     handleSubmit,
     formState: { errors },
   } = useForm<LoginSchemaType>({
@@ -145,6 +144,7 @@ export default function LoginForm() {
                 <input
                   type="checkbox"
                   className="h-4 w-4 text-green-600 border-gray-300 rounded"
+                  {...register('rememberMe')}
                 />
                 Keep me signed in
               </label>

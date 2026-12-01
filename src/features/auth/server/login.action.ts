@@ -1,6 +1,6 @@
 "use server";
 
-import axios, { Axios, AxiosError, AxiosRequestConfig } from "axios";
+import axios, { AxiosError, AxiosRequestConfig } from "axios";
 import { LoginSchema, LoginSchemaType } from "../schemas/Login.schema";
 
 

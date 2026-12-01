@@ -71,12 +71,12 @@ export default function OrdersScreen() {
                 Home
               </Link>
               /
-              <Link
-                href="/cart"
+              <span
+                
                 className="text-gray-500 hover:text-green-500 mx-1"
               >
                 My Orders
-              </Link>
+              </span>
             </div>
           </nav>
           <div className=" lg:flex items-center justify-between mb-5">
