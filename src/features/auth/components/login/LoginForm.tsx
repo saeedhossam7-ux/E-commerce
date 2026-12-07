@@ -14,7 +14,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { loginAction } from "../../server/login.action";
 import { toast } from "react-toastify";
 import { useRouter } from "next/navigation";
-import { setToken } from "../../server/auth.action";
+import { setToken, setUserInfoCookie } from "../../server/auth.action";
 import { setAuth } from "../../store/auth.slice";
 import { useDispatch } from "react-redux";
 
@@ -40,6 +40,11 @@ export default function LoginForm() {
       const response = await loginAction(values);
       if (response.success) {
         await setToken(response.data.token, values.rememberMe);
+        await setUserInfoCookie({
+          name: response.data?.user?.name ?? response.data?.name ?? '',
+          email: response.data?.user?.email ?? response.data?.email ?? '',
+          phone: response.data?.user?.phone ?? response.data?.phone ?? '',
+        });
         dispatch(
           setAuth({ isAuthentication: true, userInfo: response.data.user }),
         );
@@ -50,7 +55,7 @@ export default function LoginForm() {
         }, 3000);
       } else {
         if (response?.errors) {
-         toast.error(response.message)
+          toast.error(response.message)
         }
       }
     } catch (error) {

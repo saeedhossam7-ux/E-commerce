@@ -1,50 +1,43 @@
 import Image from "next/image";
 import {
     faArrowRight,
-    faBell,
     faCamera,
     faChevronRight,
     faEnvelope,
-    faGamepad,
-    faHeadphones,
-    faHeadset,
     faHeart,
     faLeaf,
-    faLocationDot,
     faLock,
     faPhone,
     faShieldHalved,
-    faShoePrints,
     faUser,
 
 } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import avatar from "../../../assets/images/review-author.png";
 import { useEffect, useState } from "react";
-import Orders from "@/src/app/(platform)/orders/page";
 import Link from "next/link";
 import { getLoggedUserWishlist } from "../../wishlist/server/wishlist.action";
 import { WishlistResponse } from "../../wishlist/types/wishlist.type";
-import { lstat } from "fs";
+import { SubmitHandler, useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { ChangeInformationSchema, ChangeInformationSchemaType } from "../schema/ChangeInformation.Schema";
+import ChangeInformation from "../server/ChangeInformation";
+import { toast } from "react-toastify";
+import { setUserInfoCookie } from "../../auth/server/auth.action";
+import { useRouter } from "next/navigation";
 
-const profileItems = [
-    { label: "Full Name", value: "Saeed Hossam", icon: faUser },
-    { label: "Email Address", value: "saeed@example.com", icon: faEnvelope },
-    { label: "Phone Number", value: "+20 123 456 7890", icon: faPhone },
-    { label: "Location", value: "Cairo, Egypt", icon: faLocationDot },
-];
-
-const favoriteProducts = [
-    { label: "Headphones", icon: faHeadphones },
-    { label: "Sneakers", icon: faShoePrints },
-    { label: "Game controller", icon: faGamepad },
-];
 type PersonalInfoProps = {
     activeTab: string;
     setActiveTab: React.Dispatch<React.SetStateAction<string>>;
+    initialUser: ChangeInformationSchemaType
 };
-export default function InformaitonProfile({ activeTab, setActiveTab }: PersonalInfoProps) {
+export default function InformaitonProfile({ activeTab, setActiveTab, initialUser }: PersonalInfoProps) {
     const [wishlist, setWishlist] = useState<null | WishlistResponse>(null);
+    const [isChangingInfo, setIsChangingInfo] = useState(false);
+    const router = useRouter()
+    function handleChangeInfo() {
+        setIsChangingInfo(!isChangingInfo);
+    }
     useEffect(() => {
         let isMounted = true;
 
@@ -61,6 +54,37 @@ export default function InformaitonProfile({ activeTab, setActiveTab }: Personal
             isMounted = false;
         };
     }, []);
+
+    const { handleSubmit, register, formState: { errors }, reset, } = useForm({
+        defaultValues: {
+            name: initialUser.name,
+            email: initialUser.email,
+            phone: initialUser.phone
+        },
+        resolver: zodResolver(ChangeInformationSchema),
+        mode: 'onChange',
+        reValidateMode: 'onChange'
+    })
+    const onSubmit: SubmitHandler<ChangeInformationSchemaType> = async (values) => {
+        const response = await ChangeInformation(values)
+
+        if (response.message === 'success') {
+            toast.success('Information updated successfully')
+            setIsChangingInfo(false)
+            const updatedUser = {
+                name: response.user?.name ?? values.name,
+                email: response.user?.email ?? values.email,
+                phone: response.user?.phone ?? values.phone,
+            };
+            await setUserInfoCookie(updatedUser);
+            reset(updatedUser);
+            router.refresh();
+        } else {
+            toast.error('Failed to update information')
+        }
+    }
+
+
     return (
         <main className=" px-4 dark:bg-gray-950 sm:px-6 lg:px-8">
             <div>
@@ -126,26 +150,78 @@ export default function InformaitonProfile({ activeTab, setActiveTab }: Personal
                                     />
                                 </div>
 
-                                <form className="grid content-start gap-4 sm:grid-cols-2">
-                                    {profileItems.map((item) => (
-                                        <label key={item.label} className="block">
-                                            <span className="mb-2 block text-sm font-medium text-slate-700 dark:text-gray-300">
-                                                {item.label}
-                                            </span>
-                                            <span className="relative block">
-                                                <FontAwesomeIcon
-                                                    icon={item.icon}
-                                                    className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400"
-                                                />
-                                                <input
-                                                    type="text"
-                                                    value={item.value}
-                                                    readOnly
-                                                    className="w-full rounded-xl border border-slate-200 bg-white py-3 pl-11 pr-4 text-sm text-slate-900 outline-none transition focus:border-green-500 focus:ring-2 focus:ring-green-100 dark:border-gray-700 dark:bg-gray-800 dark:text-white dark:focus:ring-green-950"
-                                                />
-                                            </span>
-                                        </label>
-                                    ))}
+                                <form className="grid content-start gap-4 sm:grid-cols-1" onSubmit={handleSubmit(onSubmit)}>
+                                    <label key='Full Name' className="block">
+                                        <span className="mb-1 block text-sm font-medium text-slate-700 dark:text-gray-300">
+                                            Full Name
+                                        </span>
+                                        <span className="relative block">
+                                            <FontAwesomeIcon
+                                                icon={faUser}
+                                                className="pointer-events-none absolute left-4 top-6 h-4 w-4 -translate-y-1/2 text-slate-400"
+                                            />
+                                            <input
+                                                type="text"
+                                                {...register('name')}
+                                                disabled={!isChangingInfo}
+                                                className="w-full rounded-xl border border-slate-200 bg-white py-3 pl-11 pr-4 text-sm text-slate-900 outline-none transition focus:border-green-500 focus:ring-2 focus:ring-green-100 dark:border-gray-700 dark:bg-gray-800 dark:text-white dark:focus:ring-green-950"
+                                            />
+                                            {errors.name && <span className="text-red-500 text-sm">{errors.name.message}</span>}
+                                        </span>
+                                    </label>
+                                    <label key='Email Address' className="block">
+                                        <span className="mb-1 block text-sm font-medium text-slate-700 dark:text-gray-300">
+                                            Email Address
+                                        </span>
+                                        <span className="relative block">
+                                            <FontAwesomeIcon
+                                                icon={faEnvelope}
+                                                className="pointer-events-none absolute left-4 top-6 h-4 w-4 -translate-y-1/2 text-slate-400"
+                                            />
+                                            <input
+                                                type="text"
+                                                {...register('email')}
+                                                disabled={!isChangingInfo}
+                                                className="w-full rounded-xl border border-slate-200 bg-white py-3 pl-11 pr-4 text-sm text-slate-900 outline-none transition focus:border-green-500 focus:ring-2 focus:ring-green-100 dark:border-gray-700 dark:bg-gray-800 dark:text-white dark:focus:ring-green-950"
+                                            />
+                                            {errors.email && <span className="text-red-500 text-sm">{errors.email.message}</span>}
+                                        </span>
+                                    </label>
+                                    <label key='Phone Number' className="block">
+                                        <span className="mb-1 block text-sm font-medium text-slate-700 dark:text-gray-300">
+                                            Phone Number
+                                        </span>
+                                        <span className="relative block">
+                                            <FontAwesomeIcon
+                                                icon={faPhone}
+                                                className="pointer-events-none absolute left-4 top-6 h-4 w-4 -translate-y-1/2 text-slate-400"
+                                            />
+                                            <input
+                                                type="text"
+                                                {...register('phone')}
+                                                disabled={!isChangingInfo}
+                                                className="w-full rounded-xl border border-slate-200 bg-white py-3 pl-11 pr-4 text-sm text-slate-900 outline-none transition focus:border-green-500 focus:ring-2 focus:ring-green-100 dark:border-gray-700 dark:bg-gray-800 dark:text-white dark:focus:ring-green-950"
+                                            />
+                                            {errors.phone && <span className="text-red-500 text-sm">{errors.phone.message}</span>}
+                                        </span>
+                                    </label>
+                                    {isChangingInfo ? <>
+                                        <div className="space-y-2 sm:space-y-0 sm:flex sm:gap-2">
+                                            <button type="submit" className="w-full cursor-pointer rounded-xl bg-green-500 py-3 px-4 text-sm font-medium text-white hover:bg-green-600 focus:outline-none focus:ring-2 focus:ring-green-100 dark:focus:ring-green-950">
+                                                Save Changes
+                                            </button>
+                                            <button type="button" className="w-full cursor-pointer rounded-xl bg-slate-500 py-3 px-4 text-sm font-medium text-white hover:bg-slate-600 focus:outline-none focus:ring-2 focus:ring-slate-100 dark:focus:ring-slate-950" onClick={() => {
+                                                if (Object.keys(errors).length === 0) {
+                                                    handleChangeInfo()
+                                                }
+
+                                            }}>
+                                                Cancel
+                                            </button>
+                                        </div>
+                                    </> : <button type="button" className="w-full cursor-pointer rounded-xl bg-green-500 py-3 px-4 text-sm font-medium text-white hover:bg-green-600 focus:outline-none focus:ring-2 focus:ring-green-100 dark:focus:ring-green-950" onClick={handleChangeInfo}>
+                                        Change information
+                                    </button>}
 
                                 </form>
                             </div>

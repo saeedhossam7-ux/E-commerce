@@ -1,7 +1,9 @@
+import { getUserInfoCookie} from "@/src/features/auth/server/auth.action";
 import ProfileScreen from "@/src/features/profile/screens/Profile.screen";
 
-export default function Profile() {
+export default async function Profile() {
+    const initialUser = await getUserInfoCookie();
     return <>
-    <ProfileScreen/>
+    <ProfileScreen initialUser={initialUser}/>
     </>;
 }

@@ -1,6 +1,6 @@
 import { ReactNode } from "react";
 import type { Metadata } from "next";
-import "@/src/styles/globals.css";
+import "../styles/globals.css";
 import Footer from "../components/shared/Footer";
 import "../lib/Fontawesome";
 import Providers from "../components/providers/Providers";
@@ -22,7 +22,7 @@ export const metadata: Metadata = {
 };
 
 
-let defaultCartState: CartState = {
+let cartState: CartState = {
   cartId: null,
   numOfCartItems: 0,
   products: [],
@@ -31,7 +31,7 @@ let defaultCartState: CartState = {
   error: null,
 };
 
-let defualtWishlistState: WishlistState = {
+let wishlistState: WishlistState = {
   data: [],
   count: 0,
   isLoading: false,
@@ -44,11 +44,10 @@ export default async function RootLayout({
   children: ReactNode;
 }) {
   const valueAuth = await verifyToken();
-  let cartState = defaultCartState;
-  let WishlistState = defualtWishlistState;
   if (valueAuth.isAuthentication) {
     try {
       const cartResponse = await getToCart();
+      const wishlistResponse = await getLoggedUserWishlist();
       cartState = {
         cartId: cartResponse.cartId,
         numOfCartItems: cartResponse.numOfCartItems,
@@ -57,24 +56,31 @@ export default async function RootLayout({
         isLoading: false,
         error: null,
       };
-    } catch (error) {
-      cartState = defaultCartState;
-    }
-  }
-
-  if (valueAuth.isAuthentication) {
-    try {
-      const wishlistResponse = await getLoggedUserWishlist();
-      WishlistState = {
+      wishlistState = {
         data: wishlistResponse.data,
         count: wishlistResponse.count,
         isLoading: false,
         error: null,
       };
     } catch (error) {
-      WishlistState = defualtWishlistState;
+      cartState = {
+        cartId: null,
+        numOfCartItems: 0,
+        products: [],
+        totalCartPrice: 0,
+        isLoading: false,
+        error: null,
+      };
+      wishlistState = {
+        data: [],
+        count: 0,
+        isLoading: false,
+        error: null,
+      };
     }
   }
+
+
 
   return (
     <html lang="en" >
@@ -83,7 +89,7 @@ export default async function RootLayout({
           preloadedState={{
             auth: valueAuth,
             cart: cartState,
-            wishlist: WishlistState,
+            wishlist: wishlistState,
           }}
         >
           <Provider>

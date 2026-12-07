@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import PersonalInfo from "../components/Informaiton.profile";
 import { faChevronRight, faHeadset, faLock, faShieldHalved, faTruck, faUser } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
@@ -8,6 +8,7 @@ import Orders from "@/src/app/(platform)/orders/page";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import ChangePassword from "../components/ChangePassword";
+import { ChangeInformationSchemaType } from "../schema/ChangeInformation.Schema";
 
 const sidebarItems = [
     { label: "Personal Information", icon: faUser },
@@ -16,7 +17,8 @@ const sidebarItems = [
     { label: "My Orders", icon: faTruck },
     { label: "Privacy & Security", icon: faShieldHalved },
 ];
-export default function ProfilePage() {
+
+export default function ProfilePage({ initialUser }:{initialUser:ChangeInformationSchemaType}) {
     const router = useRouter()
     const [activeTab, setActiveTab] = useState('Personal Information');
 
@@ -73,7 +75,7 @@ export default function ProfilePage() {
             {/* Display Component */}
             <div>
 
-                {activeTab === "Personal Information" && <PersonalInfo activeTab={activeTab} setActiveTab={setActiveTab} />}
+                {activeTab === "Personal Information" && <PersonalInfo activeTab={activeTab} setActiveTab={setActiveTab} initialUser={initialUser}/>}
 
                 {/* {activeTab === "Addresses" && <Addresses />} */}
 
