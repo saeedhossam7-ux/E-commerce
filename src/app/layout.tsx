@@ -43,7 +43,7 @@ export default async function RootLayout({
 }: {
   children: ReactNode;
 }) {
-  const valueAuth = await verifyToken();
+  const valueAuth = await verifyToken();  
   if (valueAuth.isAuthentication) {
     try {
       const cartResponse = await getToCart();
@@ -79,7 +79,6 @@ export default async function RootLayout({
       };
     }
   }
-
 
 
   return (

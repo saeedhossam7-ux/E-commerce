@@ -19,13 +19,19 @@ export default function OrdersScreen() {
   if (!userInfo) {
     return;
   }
+
   useEffect(() => {
     const fetchOrders = async () => {
-      const response = await getUserOrder({ id: userInfo.id });
-      setOrder(response);
+      try {
+        const response = await getUserOrder({ id: userInfo.id });
+        setOrder(response);
+      } catch (error) {
+        throw error
+      }
     };
     fetchOrders();
   }, []);
+  console.log(orders);
   const addNewOrder = (newOrder: Order) => {
     setOrder((prevOrders) =>
       prevOrders ? [...prevOrders, newOrder] : [newOrder],
@@ -72,7 +78,7 @@ export default function OrdersScreen() {
               </Link>
               /
               <span
-                
+
                 className="text-gray-500 hover:text-green-500 mx-1"
               >
                 My Orders

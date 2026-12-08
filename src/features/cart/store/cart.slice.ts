@@ -29,6 +29,14 @@ const cartSlice = createSlice({
       state.products = action.payload.data.products;
       state.totalCartPrice = action.payload.data.totalCartPrice;
     },
+        syncCartState: function (state, action: PayloadAction<CartState>) {
+      state.cartId = action.payload.cartId;
+      state.numOfCartItems = action.payload.numOfCartItems;
+      state.products = action.payload.products;
+      state.totalCartPrice = action.payload.totalCartPrice;
+        state.isLoading = action.payload.isLoading;
+        state.error = action.payload.error;
+      },
     removeProduct: function (state, action:PayloadAction<{id:string}>){
 const productId = action.payload.id;
 const deleteProduct = state.products.find((item)=>item.product.id === productId);
@@ -48,4 +56,4 @@ if(deleteProduct){
   },
 });
 export const cartReducer = cartSlice.reducer;
-export const{setCartInfo,removeProduct,removeAllProduct} = cartSlice.actions
+export const{setCartInfo,removeProduct,removeAllProduct,syncCartState} = cartSlice.actions

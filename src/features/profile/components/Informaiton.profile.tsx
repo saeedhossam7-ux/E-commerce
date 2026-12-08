@@ -23,17 +23,21 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { ChangeInformationSchema, ChangeInformationSchemaType } from "../schema/ChangeInformation.Schema";
 import ChangeInformation from "../server/ChangeInformation";
 import { toast } from "react-toastify";
-import { setUserInfoCookie } from "../../auth/server/auth.action";
 import { useRouter } from "next/navigation";
+import { useSelector } from "react-redux";
+import { AppState } from "@/src/store/store";
 
 type PersonalInfoProps = {
     activeTab: string;
     setActiveTab: React.Dispatch<React.SetStateAction<string>>;
-    initialUser: ChangeInformationSchemaType
+    
 };
-export default function InformaitonProfile({ activeTab, setActiveTab, initialUser }: PersonalInfoProps) {
+export default function InformaitonProfile({ activeTab, setActiveTab}: PersonalInfoProps) {
     const [wishlist, setWishlist] = useState<null | WishlistResponse>(null);
     const [isChangingInfo, setIsChangingInfo] = useState(false);
+      const { userInfo } = useSelector(
+    (appState: AppState) => appState.auth,
+  );
     const router = useRouter()
     function handleChangeInfo() {
         setIsChangingInfo(!isChangingInfo);
@@ -55,12 +59,13 @@ export default function InformaitonProfile({ activeTab, setActiveTab, initialUse
         };
     }, []);
 
-    const { handleSubmit, register, formState: { errors }, reset, } = useForm({
+    const { handleSubmit, register, formState: { errors },} = useForm({
         defaultValues: {
-            name: initialUser.name,
-            email: initialUser.email,
-            phone: initialUser.phone
+            name:userInfo?.name ?? '',
+            email: userInfo?.email ?? '',
+            phone: ''
         },
+              
         resolver: zodResolver(ChangeInformationSchema),
         mode: 'onChange',
         reValidateMode: 'onChange'
@@ -71,14 +76,6 @@ export default function InformaitonProfile({ activeTab, setActiveTab, initialUse
         if (response.message === 'success') {
             toast.success('Information updated successfully')
             setIsChangingInfo(false)
-            const updatedUser = {
-                name: response.user?.name ?? values.name,
-                email: response.user?.email ?? values.email,
-                phone: response.user?.phone ?? values.phone,
-            };
-            await setUserInfoCookie(updatedUser);
-            reset(updatedUser);
-            router.refresh();
         } else {
             toast.error('Failed to update information')
         }

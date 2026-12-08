@@ -8,7 +8,6 @@ import Orders from "@/src/app/(platform)/orders/page";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import ChangePassword from "../components/ChangePassword";
-import { ChangeInformationSchemaType } from "../schema/ChangeInformation.Schema";
 
 const sidebarItems = [
     { label: "Personal Information", icon: faUser },
@@ -18,7 +17,7 @@ const sidebarItems = [
     { label: "Privacy & Security", icon: faShieldHalved },
 ];
 
-export default function ProfilePage({ initialUser }:{initialUser:ChangeInformationSchemaType}) {
+export default function ProfilePage() {
     const router = useRouter()
     const [activeTab, setActiveTab] = useState('Personal Information');
 
@@ -75,7 +74,7 @@ export default function ProfilePage({ initialUser }:{initialUser:ChangeInformati
             {/* Display Component */}
             <div>
 
-                {activeTab === "Personal Information" && <PersonalInfo activeTab={activeTab} setActiveTab={setActiveTab} initialUser={initialUser}/>}
+                {activeTab === "Personal Information" && <PersonalInfo activeTab={activeTab} setActiveTab={setActiveTab} />}
 
                 {/* {activeTab === "Addresses" && <Addresses />} */}
 

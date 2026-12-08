@@ -38,17 +38,14 @@ export default function Navbar() {
   const wishlistProducts = useSelector((state: AppState) => state.wishlist);
   const { numOfCartItems } = useSelector((state: AppState) => state.cart);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
-
   const pathname = usePathname();
   const router = useRouter();
   const searchParams = useSearchParams();
   const initialSearch = searchParams.get("search") ?? "";
   const [searchTerm, setSearchTerm] = useState(initialSearch);
-
   useEffect(() => {
     setIsMounted(true);
   }, []);
-
   useEffect(() => {
     setSearchTerm(searchParams.get("search") ?? "");
   }, [searchParams]);
@@ -60,18 +57,14 @@ export default function Navbar() {
   if (!isMounted) {
     return null;
   }
-
   const hideSearch = pathname === "/login" || pathname === "/signup" || pathname === "/reset-password" || pathname === "/forgot-password";
-
   const handleSearchSubmit = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const trimmed = searchTerm.trim();
-
     if (!trimmed) {
       router.push("/products");
       return;
     }
-
     router.push(`/products?search=${encodeURIComponent(trimmed)}`);
   };
 
